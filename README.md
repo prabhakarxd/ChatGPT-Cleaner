@@ -78,3 +78,18 @@ Released under the [MIT License](LICENSE).
 Created and maintained by Prabhakar Singh.
 
 This is an independent project and is not affiliated with OpenAI.
+---
+
+<div align="center">
+
+  <p>Developed and maintained by</p>
+
+  <h3>
+    <a href="https://github.com/prabhakarxd">
+      Prabhakar Singh
+    </a>
+  </h3>
+
+  <p>Building useful tools for everyone.</p>
+
+</div>
