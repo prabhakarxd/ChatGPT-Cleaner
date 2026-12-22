@@ -10,7 +10,9 @@
   const refs = {};
   const popupState = {
     runtimeState: state.createRuntimeState(),
-    activeTabId: null
+    activeTabId: null,
+    confirmedIds: [],
+    busy: false
   };
   const CONTENT_STYLE_FILES = ["styles/shared.css"];
   const CONTENT_SCRIPT_FILES = [
@@ -242,18 +244,20 @@
     const runtime = popupState.runtimeState;
     const operationState = runtime.operation.state;
     const running = operationState === "running";
+    const blocked = popupState.busy || running || operationState === "paused" || operationState === "cancelling";
+    refs.scanButton.disabled = blocked;
     const paused = operationState === "paused";
     const filtered = getFilteredConversations();
 
     refs.keywordInput.value = runtime.filters.keyword || "";
     refs.sortSelect.value = runtime.filters.sort || "newest";
     refs.archiveModeSelect.value = runtime.filters.archiveMode || "all";
-    refs.deleteButton.disabled = runtime.selection.count === 0 || running || paused;
-    refs.deleteAllButton.disabled = !filtered.length || running || paused;
+    refs.deleteButton.disabled = runtime.selection.count === 0 || blocked;
+    refs.deleteAllButton.disabled = !filtered.length || blocked;
     refs.pauseButton.disabled = !running;
     refs.resumeButton.disabled = !paused;
     refs.stopButton.disabled = !(running || paused);
-    refs.retryFailedButton.disabled = !(runtime.operation.failedChatIds || []).length || running || paused;
+    refs.retryFailedButton.disabled = !(runtime.operation.failedChatIds || []).length || blocked;
   }
 
   function renderChatList() {
@@ -341,7 +345,9 @@
     renderChatList();
   }
 
-  function showModal(selectedCount) {
+  function showModal(ids) {
+    popupState.confirmedIds = [...ids];
+    const selectedCount = ids.length;
     refs.confirmMessage.textContent =
       "Delete " +
       selectedCount +
@@ -372,8 +378,11 @@
   async function refreshFromContent() {
     try {
       popupState.runtimeState = await sendToContent({
-        type: state.MESSAGE_TYPES.scan
+        type: state.MESSAGE_TYPES.getState
       });
+      if (!popupState.runtimeState.ready) {
+        popupState.runtimeState = await sendToContent({ type: state.MESSAGE_TYPES.scan });
+      }
       renderAll();
     } catch (error) {
       await loadBackgroundSnapshot();
@@ -442,7 +451,7 @@
     });
 
     refs.deleteButton.addEventListener("click", () => {
-      showModal(popupState.runtimeState.selection.count);
+      showModal(popupState.runtimeState.selection.selectedIds);
     });
 
     refs.deleteAllButton.addEventListener("click", () => {
@@ -464,7 +473,7 @@
         .then((runtimeState) => {
           popupState.runtimeState = runtimeState;
           renderAll();
-          showModal(ids.length);
+          showModal(ids);
         })
         .catch(showError);
     });
@@ -544,11 +553,13 @@
     });
 
     refs.confirmDeleteButton.addEventListener("click", () => {
+      const chatIds = [...popupState.confirmedIds];
       hideModal();
       sendToContent({
         type: state.MESSAGE_TYPES.startDelete,
         payload: {
           confirmed: true,
+          chatIds,
           dryRunOverride: false
         }
       })

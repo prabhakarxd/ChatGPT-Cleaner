@@ -22,6 +22,8 @@
     runtimeState: state.createRuntimeState(),
     selectedIds: new Set(),
     scanInProgress: false,
+    deleteStarting: false,
+    initialization: null,
     bodyObserver: null,
     lastMutationScanAt: 0,
     deletionController: null
@@ -205,8 +207,8 @@
   }
 
   async function scanConversations(reason) {
-    if (controller.scanInProgress) {
-      return controller.runtimeState;
+    if (controller.scanInProgress || controller.deleteStarting || isOperationRunning()) {
+      throw new Error("Scan or deletion already in progress");
     }
 
     controller.scanInProgress = true;
@@ -300,7 +302,8 @@
       return;
     }
 
-    await scanConversations("ensure-visible");
+    // Locate the row without replacing the confirmed conversation list.
+    await scanSidebarDom(controller.runtimeState.settings);
 
     const secondAttempt = selectors.findRowByConversationId(chat.id);
 
@@ -455,9 +458,28 @@
   }
 
   async function startDelete(payload) {
+    if (controller.scanInProgress || controller.deleteStarting || isOperationRunning()) {
+      throw new Error("Wait for the current scan or deletion to finish");
+    }
+    controller.deleteStarting = true;
+    try {
+      return await startDeleteLocked(payload);
+    } finally {
+      controller.deleteStarting = false;
+    }
+  }
+
+  async function startDeleteLocked(payload) {
     const settings = await storage.getSettings();
     controller.runtimeState.settings = settings;
-    const selectedChats = getSelectedChats(payload && payload.chatIds);
+    const requestedIds = payload && payload.chatIds;
+    if (!Array.isArray(requestedIds) || !requestedIds.length) {
+      throw new Error("No confirmed conversation IDs supplied");
+    }
+    const selectedChats = getSelectedChats(requestedIds);
+    if (selectedChats.length !== new Set(requestedIds).size) {
+      throw new Error("Conversation list changed; review your selection again");
+    }
     const targetChats = selectedChats.length ? selectedChats : [];
 
     if (!targetChats.length) {
@@ -531,6 +553,7 @@
     await persistAndBroadcast("retry-failed-selection");
     return startDelete({
       confirmed: true,
+      chatIds: failedIds,
       dryRunOverride: false,
       exportBeforeDeleteOverride: false
     });
@@ -582,6 +605,8 @@
         host: global.location.host
       };
     }
+
+    await controller.initialization;
 
     if (message.type === state.MESSAGE_TYPES.getState) {
       return controller.runtimeState;
@@ -650,7 +675,12 @@
     controller.selectedIds = new Set(controller.runtimeState.selection.selectedIds || []);
     controller.deletionController = createDeletionController();
 
-    await scanConversations("initial");
+    // Scan only when requested by the popup; do not scroll on page load.
+    controller.runtimeState.operation = state.createOperationState();
+    controller.runtimeState.ready = false;
+    controller.runtimeState.conversations = [];
+    controller.selectedIds.clear();
+    recomputeSummary("none");
     await logger.info("Content controller initialized", {
       host: global.location.host
     });
@@ -663,7 +693,8 @@
     return true;
   });
 
-  initialize().catch((error) => {
+  controller.initialization = initialize();
+  controller.initialization.catch((error) => {
     logger.error("Content initialization failed", {
       error: utils.getErrorMessage(error)
     });
