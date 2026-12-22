@@ -67,7 +67,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "chatgpt-cleaner@example.com",
+      "id": "prabhakar-chatgpt-cleaner@proton.me",
       "data_collection_permissions": {
         "required": [
           "none"
