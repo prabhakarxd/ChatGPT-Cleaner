@@ -1,56 +1,80 @@
 # ChatGPT Cleaner
 
-**A lightweight, zero-dependency browser extension to take control of your ChatGPT history.**
+A free, open source browser extension for managing your ChatGPT conversation history.
 
-If you use ChatGPT frequently, your sidebar is likely cluttered with hundreds of old, untitled, or abandoned conversations. **ChatGPT Cleaner** is a simple, open-source tool that lets you scan, filter, and bulk-delete your ChatGPT history directly from a clean popup interface. 
+ChatGPT Cleaner helps you find old conversations and delete them in bulk without having to remove each chat individually. It is built with vanilla JavaScript and does not require any third-party libraries.
 
-Built entirely with vanilla JavaScript and Manifest V3, it’s fast, secure, and completely private.
+## Installation
 
-## 🚀 Installation
+### Firefox
 
-🦊 **Firefox**  
-The extension is officially published! You can install it directly from the store:  
-👉 **[Install from Firefox Add-ons](#)** *(https://addons.mozilla.org/en-US/firefox/addon/chatgpt-cleaner/)*
+[Install ChatGPT Cleaner from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/chatgpt-cleaner/)
 
-🌐 **Chrome / Edge (Coming Soon to Web Store)**  
-For now, you can load it manually:
-1. Download or clone this repository.
-2. Go to `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `Extension/` folder.
+### Chrome and Microsoft Edge
 
----
+Chrome and Edge support is planned. A compatible manual build still needs testing before it can be released.
 
-## ✨ What It Does
+I am currently funding this project myself. Donations would help cover the Chrome Web Store developer registration fee and support future development. The extension itself will remain free.
 
-*   **Bulk Management:** Select specific chats or instantly select all filtered chats for deletion.
-*   **Smart Scanning:** Checks both the internal API and the visible sidebar so no chats are missed.
-*   **Advanced Filtering:** Find exactly what you want to delete by keyword, sort order, or archive state.
-*   **Safe & Controlled:** Pause, resume, or stop a running delete job at any time without freezing your browser. 
-*   **Privacy First:** Everything stays inside your browser. No external servers, no tracking.
+## Features
 
----
+- Scan your ChatGPT conversation history.
+- Search conversations by title.
+- Filter active and archived chats.
+- Sort conversations by date or title.
+- Select and delete multiple conversations.
+- Review your selection before confirming deletion.
+- Pause, resume or stop the deletion queue.
+- Retry failed deletions.
 
-## 🛠️ How to Use It
+## How to use
 
-1. Open [ChatGPT](https://chatgpt.com/) and click the extension icon.
-2. Click **Scan** to gather your history.
-3. Type a keyword or use the dropdowns to **Filter** the list.
-4. Select the chats you want gone (or hit "Select All").
-5. Click **Delete** and watch it clean up your sidebar!
+1. Open [ChatGPT](https://chatgpt.com/) and sign in.
+2. Open ChatGPT Cleaner from your browser toolbar.
+3. Scan your conversations if they have not already been loaded.
+4. Search, filter and select the conversations you want to remove.
+5. Click **Delete**, review your selection and confirm.
 
----
+**Important:** Deleted conversations cannot be recovered through this extension. Stopping a deletion job does not restore conversations that have already been deleted.
 
-## 💻 For Developers & Contributors
+## Privacy
 
-I built this extension to be as transparent and maintainable as possible. There are no heavy frameworks, no third-party UI libraries, and **no bundlers required** to run the core code. 
+The extension runs in your browser and communicates with ChatGPT to retrieve and manage your conversations. It does not use a separate backend or analytics service.
 
-*   **Hybrid Scanning:** Merges data from ChatGPT's web API and DOM parsing to survive frontend layout changes.
-*   **Queue System:** Deletions are processed via `queue.js` to prevent rate-limiting.
-*   **Centralized Selectors:** All DOM targets are kept in `selectors.js` for easy updates if ChatGPT changes its UI.
+## What's new in v1.0.1
 
-**Want to contribute?** 
-Contributions are highly welcome! Just clone the repo, make your changes directly in the JS files, and reload the extension in your browser to test. No build steps needed.
+- Reduced unnecessary repeated scanning.
+- Prevented overlapping scans.
+- Restricted automatic scanning during deletion.
+- Improved selection handling during the deletion process.
 
----
+## Development
 
-<p align="center"><strong><em>© Code and crafted by Prabhakar Singh</em></strong></p>
+To test the extension locally in Firefox:
+
+1. Clone or download this repository.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on**.
+4. Select `firefox/manifest.json`.
+
+No bundler or package installation is required for the Firefox build.
+
+## Contributing
+
+Bug reports, suggestions and pull requests are welcome.
+
+If something does not work, open an issue with your browser version, extension version and steps to reproduce the problem. Please do not include private conversation content or account credentials.
+
+## Support
+
+If you find ChatGPT Cleaner useful, consider starring the repository or leaving a review on Firefox Add-ons.
+
+Financial contributions would help bring the extension to more browsers. A donation link will be added once it is available.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+Created and maintained by Prabhakar Singh.
+
+This is an independent project and is not affiliated with OpenAI.
