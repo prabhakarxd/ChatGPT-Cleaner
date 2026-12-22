@@ -75,6 +75,4 @@ Financial contributions would help bring the extension to more browsers. A donat
 
 Released under the [MIT License](LICENSE).
 
-Created and maintained by Prabhakar Singh.
-
-This is an independent project and is not affiliated with OpenAI.
+<p align="center"><strong><em>© Code and crafted by Prabhakar Singh</em></strong></p>
